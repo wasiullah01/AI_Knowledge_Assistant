@@ -1,11 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Headers,
-  Post,
-  Res,
-} from '@nestjs/common';
+import { Body, Controller, Get, Headers, Post, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { parseLoginInput, parseSignupInput } from './auth.dto.js';
 import { AuthService } from './auth.service.js';

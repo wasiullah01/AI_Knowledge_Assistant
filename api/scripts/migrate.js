@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { Client } from 'pg';
 
 const connectionString = process.env.DATABASE_URL;
@@ -10,12 +10,19 @@ const client = new Client({ connectionString });
 
 try {
   await client.connect();
-  const migration = await readFile(
-    new URL('../database/migrations/001_create_users.sql', import.meta.url),
-    'utf8',
-  );
-  await client.query(migration);
-  console.log('Applied 001_create_users.sql');
+  const migrationsDirectory = new URL('../database/migrations/', import.meta.url);
+  const migrations = (await readdir(migrationsDirectory))
+    .filter((file) => /^\d+_.+\.sql$/.test(file))
+    .sort();
+
+  for (const migrationFile of migrations) {
+    const migration = await readFile(
+      new URL(migrationFile, migrationsDirectory),
+      'utf8',
+    );
+    await client.query(migration);
+    console.log(`Applied ${migrationFile}`);
+  }
 } finally {
   await client.end();
 }

@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DocuTrace",
-  description: "Sign in to your DocuTrace knowledge workspace",
+  title: "Knowledge Assistant",
+  description: "Your AI-powered knowledge workspace",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

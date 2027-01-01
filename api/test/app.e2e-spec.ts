@@ -23,6 +23,29 @@ describe('AppController (e2e)', () => {
       .expect('Hello World!');
   });
 
+  it('blocks unsafe requests without the configured frontend Origin', () => {
+    return request(app.getHttpServer())
+      .post('/auth/logout')
+      .expect(403)
+      .expect({
+        message: 'Request origin is not allowed',
+        error: 'Forbidden',
+        statusCode: 403,
+      });
+  });
+
+  it('accepts unsafe requests from the configured frontend Origin', () => {
+    return request(app.getHttpServer())
+      .post('/auth/logout')
+      .set('Origin', process.env.FRONTEND_URL ?? 'http://localhost:3000')
+      .expect(201)
+      .expect({ success: true });
+  });
+
+  it('requires an authenticated session to access documents', () => {
+    return request(app.getHttpServer()).get('/documents').expect(401);
+  });
+
   afterEach(async () => {
     await app.close();
   });

@@ -28,17 +28,35 @@
 ## DocuTrace authentication
 
 The API provides `POST /auth/signup`, `POST /auth/login`, `GET /auth/me`, and
-`POST /auth/logout`. Signup and login set an HttpOnly session cookie; the JWT
-and password hash are not returned to the browser.
+`POST /auth/logout`. For documents, it provides `POST /documents`,
+`GET /documents`, `GET /documents/:id`, `GET /documents/:id/file`, and
+`DELETE /documents/:id`. Upload a single multipart file using the `file` field;
+only valid PDF and UTF-8 TXT files up to 10 MB are accepted. Files are stored in
+`DOCUMENT_STORAGE_PATH` (defaults to `api/uploads`), and each new document starts
+with `pending` status. List, view, download, and delete operations are scoped to
+the user identified by the verified session cookie.
+
+Signup creates the account immediately and returns an HttpOnly session cookie
+after the password is hashed. The JWT and password hash are not returned to the
+browser. The JWT and cookie share a seven-day expiry.
+The cookie uses `SameSite=Lax`, is `Secure` in production, and is cleared by
+logout. Credentialed CORS is restricted to the exact `FRONTEND_URL`; POST and
+DELETE requests must include that frontend's matching `Origin` header.
 
 1. Copy `.env.example` to `.env` if you do not already have a local `.env`.
 2. Set `DATABASE_URL`, a random `JWT_SECRET` with at least 32 characters,
    `PORT=4000`, and `FRONTEND_URL=http://localhost:3000`.
-3. Run `npm run db:migrate` once to apply the PostgreSQL users-table migration.
+3. Run `npm run db:migrate` to apply the PostgreSQL application migrations.
 4. Start the API with `npm run start:dev`.
 
 The API stores bcrypt password hashes in `users.password_hash`; never place
-real `.env` values in source control.
+real `.env` values in source control. Signup and login use email and password;
+passwords are stored only as bcrypt hashes.
+Migration `004` removes the unused `pending_signups` table only when it is
+empty; if it contains rows, it preserves them.
+Frontend API requests include credentials. There is no streaming chat request
+implemented in the frontend yet; when one is added, it must also include
+`credentials: 'include'`.
 
 ## Project setup
 

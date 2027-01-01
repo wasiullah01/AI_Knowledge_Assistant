@@ -1,0 +1,26 @@
+services:
+  vector-db:
+    image: pgvector/pgvector:pg16
+    container_name: ai-knowledge-assistant-vector-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${VECTOR_DB_NAME:-docutrace_vector}
+      POSTGRES_USER: ${VECTOR_DB_USER:-docutrace_vector}
+      POSTGRES_PASSWORD: ${VECTOR_DB_PASSWORD:?Set VECTOR_DB_PASSWORD in ai-services/.env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - vector_pgdata:/var/lib/postgresql/data
+      - ./ai-services/migrations/001_chunks.sql:/docker-entrypoint-initdb.d/001_chunks.sql:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\"",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  vector_pgdata:

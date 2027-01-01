@@ -21,6 +21,10 @@ function getApiBaseUrl() {
   return apiUrl.replace(/\/+$/, "");
 }
 
+export function getApiUrl(path: string) {
+  return `${getApiBaseUrl()}/${path.replace(/^\/+/, "")}`;
+}
+
 function getErrorMessage(payload: unknown, status: number) {
   if (typeof payload === "object" && payload !== null && "message" in payload) {
     const message = payload.message;
@@ -35,15 +39,17 @@ function getErrorMessage(payload: unknown, status: number) {
   return `Request failed with status ${status}.`;
 }
 
-export async function apiRequest(path: string, init: RequestInit = {}) {
+export async function apiFetch(path: string, init: RequestInit = {}) {
   const headers = new Headers(init.headers);
-  if (init.body && !headers.has("Content-Type")) {
+  const isFormData =
+    typeof FormData !== "undefined" && init.body instanceof FormData;
+  if (init.body && !isFormData && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
   let response: Response;
   try {
-    response = await fetch(`${getApiBaseUrl()}/${path.replace(/^\/+/, "")}`, {
+    response = await fetch(getApiUrl(path), {
       ...init,
       headers,
       credentials: "include",
@@ -55,6 +61,11 @@ export async function apiRequest(path: string, init: RequestInit = {}) {
     throw error;
   }
 
+  return response;
+}
+
+export async function apiRequest(path: string, init: RequestInit = {}) {
+  const response = await apiFetch(path, init);
   const responseText = await response.text();
   let payload: unknown;
   if (responseText) {
