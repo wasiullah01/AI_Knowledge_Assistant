@@ -60,7 +60,7 @@ export class AuthService {
   async signup(input: SignupInput): Promise<AuthResult> {
     const passwordHash = await bcrypt.hash(input.password, 12);
 
-    let user: UserRow;
+    let user: UserRow | undefined;
     try {
       const result = await this.database.pool.query<UserRow>(
         `INSERT INTO users (name, email, password_hash)
@@ -71,10 +71,15 @@ export class AuthService {
       user = result.rows[0];
     } catch (error) {
       if (isUniqueViolation(error)) {
-        throw new ConflictException('An account with this email already exists');
+        throw new ConflictException(
+          'An account with this email already exists',
+        );
       }
-
       throw error;
+    }
+
+    if (!user) {
+      throw new Error('Database did not return the created user');
     }
 
     return {

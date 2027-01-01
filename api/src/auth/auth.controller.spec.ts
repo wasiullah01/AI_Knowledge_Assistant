@@ -43,7 +43,7 @@ describe('AuthController', () => {
     await app.close();
   });
 
-  it('creates a session cookie without returning the JWT', async () => {
+  it('creates an account and sets an HttpOnly session cookie immediately', async () => {
     const response = await request(app.getHttpServer())
       .post('/auth/signup')
       .send({
@@ -54,10 +54,28 @@ describe('AuthController', () => {
       })
       .expect(201);
 
+    expect(authService.signup).toHaveBeenCalledWith({
+      name: 'Taylor',
+      email: 'taylor@example.com',
+      password: 'a-strong-password',
+    });
     expect(response.body).toEqual({ user });
     expect(response.body).not.toHaveProperty('accessToken');
     expect(response.headers['set-cookie'][0]).toContain('HttpOnly');
-    expect(response.headers['set-cookie'][0]).toContain('docutrace_session=signed-session');
+    expect(response.headers['set-cookie'][0]).toContain(
+      'docutrace_session=signed-session',
+    );
+  });
+
+  it('sets a session cookie after password login', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ email: 'taylor@example.com', password: 'a-strong-password' })
+      .expect(201);
+
+    expect(response.body).toEqual({ user });
+    expect(response.body).not.toHaveProperty('accessToken');
+    expect(response.headers['set-cookie'][0]).toContain('HttpOnly');
   });
 
   it('reads the session cookie for the current-user endpoint', async () => {

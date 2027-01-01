@@ -2,7 +2,8 @@ import type { Response } from 'express';
 import { UnauthorizedException } from '@nestjs/common';
 
 export const SESSION_COOKIE_NAME = 'docutrace_session';
-const SESSION_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+export const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
+const SESSION_MAX_AGE = SESSION_TTL_SECONDS * 1000;
 
 function cookieOptions() {
   return {

@@ -52,8 +52,14 @@ export function parseSignupInput(value: unknown): SignupInput {
   const body = readObject(value);
   const name = body.name;
 
-  if (typeof name !== 'string' || name.trim().length === 0 || name.trim().length > 100) {
-    throw new BadRequestException('Name is required and must be at most 100 characters');
+  if (
+    typeof name !== 'string' ||
+    name.trim().length === 0 ||
+    name.trim().length > 100
+  ) {
+    throw new BadRequestException(
+      'Name is required and must be at most 100 characters',
+    );
   }
 
   return {
